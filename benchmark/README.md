@@ -34,6 +34,15 @@ Ours is 1/1 + 7/1.585 = 5.416. Perfect is 7/1 + 1/1.585 = 7.631. And 5.416 / 7.6
 
 Use recall to judge the step that *finds* candidates, and nDCG to judge the step that *orders* them. A reranker can't rescue a course that was never found.
 
+## First results
+
+| System | nDCG@10 | Recall@10 | MRR@10 |
+|---|---|---|---|
+| Keyword search (plain BM25) | 0.38 | 0.40 | 0.35 |
+| Today's semantic search | 0.68 | 0.72 | 0.65 |
+
+Semantic search wins overall, but it scores 0.04 on "CPSC 335" and 0.00 on "MATH 338", where keyword search scores 0.71 and 0.50. Each system finds courses the other misses, which is the case for combining them.
+
 ## What this benchmark can't tell you yet
 
 - Twelve queries is a small sample. One query can move the average by up to 0.08, so small differences mean little.
@@ -45,7 +54,8 @@ Use recall to judge the step that *finds* candidates, and nDCG to judge the step
 
 1. Before you run anything, guess which queries keyword search will fail and why. Then run it.
 2. Read the grades in `queries.json` and change any you disagree with. They started as Claude's drafts.
-3. Add three queries you would really have typed as a CSUF student, and grade them.
+3. Run `uv run --group benchmark benchmark/run.py today --show`. A `-` means nobody has graded that course for that query. Find the ones that deserve a grade and add them. That's pooling.
+4. Add three queries you would really have typed as a CSUF student, and grade them.
 
 You're ready to move on when you can answer these without looking:
 

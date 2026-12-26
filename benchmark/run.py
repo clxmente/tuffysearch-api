@@ -2,6 +2,7 @@
 
     uv run --group benchmark benchmark/run.py            # both systems
     uv run --group benchmark benchmark/run.py keyword    # one system, no model download
+    uv run --group benchmark benchmark/run.py today --show     # list each top 10 with its grades
 """
 
 import json
@@ -63,10 +64,13 @@ SYSTEMS = {"keyword": keyword, "today": today}
 
 
 def main() -> None:
-    names = sys.argv[1:] or list(SYSTEMS)
+    show = "--show" in sys.argv
+    names = [arg for arg in sys.argv[1:] if arg != "--show"] or list(SYSTEMS)
     if unknown := set(names) - set(SYSTEMS):
         sys.exit(f"Unknown system: {', '.join(unknown)}. Choose from {', '.join(SYSTEMS)}.")
     queries = json.loads((ROOT / "queries.json").read_text())
+    catalog = json.loads((DATA / "processed_2025-2026_catalog.json").read_text())
+    titles = {course["course_code"]: course["title"] for course in catalog}
     for name in names:
         search = SYSTEMS[name]()
         rows = []
@@ -77,6 +81,9 @@ def main() -> None:
             rows.append(scores)
             top = ranked[0] if ranked else "nothing"
             print(f"{q['query']:42}" + "".join(f"{s:11.2f}" for s in scores) + f"  {top}")
+            if show:
+                for code in ranked:
+                    print(f"    {q['grades'].get(code, '-')}  {code:10} {titles[code]}")
         means = [sum(column) / len(rows) for column in zip(*rows)]
         print(f"{'AVERAGE':42}" + "".join(f"{m:11.2f}" for m in means))
 
